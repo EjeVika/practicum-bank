@@ -1,5 +1,6 @@
 package ru.practicum.microbank.notifications.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +22,7 @@ public class NotificationsController {
 
     @PostMapping("/notify")
     @PreAuthorize("hasRole('SERVICE') && hasAuthority('notifications.access')")
-    public NotificationResponse handleNotification(@RequestBody NotificationRequest request) {
+    public NotificationResponse handleNotification(@Valid @RequestBody NotificationRequest request) {
         return notificationsService.handleNotification(request);
     }
 }

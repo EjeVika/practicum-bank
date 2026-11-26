@@ -1,5 +1,6 @@
 package ru.practicum.microbank.transfer.controller;
 
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,7 +28,7 @@ public class TransferController {
 
     @PostMapping("/transfer")
     @PreAuthorize("hasRole('USER') && hasAuthority('transfer.access')")
-    public TransferResponse transfer(@RequestBody TransferRequest request) {
+    public TransferResponse transfer(@Valid @RequestBody TransferRequest request) {
         log.trace("Вызвался метод перевода денег");
         TransferResponse response = accountsClient.transfer(request);
         notificationsClient.sendNotification(new NotificationRequest(

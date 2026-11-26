@@ -1,7 +1,11 @@
 package ru.practicum.microbank.cash.controller;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.microbank.cash.client.AccountsClient;
 import ru.practicum.microbank.cash.client.NotificationsClient;
@@ -13,6 +17,7 @@ import ru.practicum.microbank.cash.dto.UpdateBalanceResponse;
 @RestController
 @RequestMapping("/")
 @Slf4j
+@Validated
 public class CashController {
 
     private final AccountsClient accountsClient;
@@ -25,7 +30,8 @@ public class CashController {
 
     @PostMapping("/cash/{login}")
     @PreAuthorize("hasRole('USER') && hasAuthority('cash.access')")
-    public UpdateBalanceResponse updateBalance(@PathVariable("login") String login, @RequestBody UpdateBalanceRequest request) {
+    public UpdateBalanceResponse updateBalance(@NotBlank @PathVariable("login") String login,
+                                               @Valid @RequestBody UpdateBalanceRequest request) {
         log.trace("Вызвался метод пополнения/снятия");
         UpdateBalanceResponse response = accountsClient.updateBalance(login, request);
         notificationsClient.sendNotification(createNotificationsRequest(login, request));
