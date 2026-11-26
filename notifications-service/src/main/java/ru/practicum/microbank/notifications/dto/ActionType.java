@@ -1,7 +1,7 @@
 package ru.practicum.microbank.notifications.dto;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.google.common.base.Strings;
+import org.springframework.util.StringUtils;
 
 public enum ActionType {
     ACCOUNT_CREATED("Создание пользователя"),
@@ -23,7 +23,7 @@ public enum ActionType {
 
     @JsonCreator
     public static ActionType fromString(String value) {
-        if (Strings.isNullOrEmpty(value)) {
+        if (!StringUtils.hasText(value)) {
             return UNKNOWN;
         }
         String normalized = value.trim().toUpperCase();

@@ -1,10 +1,9 @@
 package ru.practicum.microbank.accounts.service;
 
-import com.google.common.base.Preconditions;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.Assert;
 import ru.practicum.microbank.accounts.dto.*;
 import ru.practicum.microbank.accounts.exception.AccountNotFoundException;
 import ru.practicum.microbank.accounts.exception.LowBalanceException;
@@ -33,7 +32,7 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public AccountInfo findByLogin(String login) {
-        Preconditions.checkArgument(Strings.isNotBlank(login), "Логин пуст");
+        Assert.hasText(login, "Логин пуст");
 
         return accountRepository.findByLogin(login)
                 .map(accountMapper::toDto)
@@ -42,7 +41,8 @@ public class AccountService {
 
     @Transactional
     public AccountInfo createAccountAndUser(AccountInfoShort accountInfoShort) {
-        Preconditions.checkArgument(Strings.isNotBlank(accountInfoShort.login()), "Логин пуст");
+        Assert.notNull(accountInfoShort, "accountInfoShort равен null");
+        Assert.hasText(accountInfoShort.login(), "Логин пуст");
         AccountInfo existedAccount = null;
         try {
             existedAccount = findByLogin(accountInfoShort.login());
@@ -64,7 +64,7 @@ public class AccountService {
 
     @Transactional
     public AccountInfo updateAccount(String login, UpdateAccountRequest updateUserInfo) {
-        Preconditions.checkArgument(Strings.isNotBlank(login), "Логин пуст");
+        Assert.hasText(login, "Логин пуст");
 
         Account account = accountRepository.findByLogin(login)
                 .orElseThrow(() -> new AccountNotFoundException(login));
@@ -81,10 +81,10 @@ public class AccountService {
 
     @Transactional
     public UpdateBalanceResponse updateBalance(String login, UpdateBalanceRequest request) {
-        Preconditions.checkArgument(Strings.isNotBlank(login), "Логин пуст");
-        Preconditions.checkNotNull(request);
-        Preconditions.checkNotNull(request.action());
-        Preconditions.checkNotNull(request.sum());
+        Assert.hasText(login, "Логин пуст");
+        Assert.notNull(request, "request равен null");
+        Assert.notNull(request.action(), "request.action равен null");
+        Assert.notNull(request.sum(), "request.sum равен null");
         Account targetAccount = accountRepository.findByLogin(login).orElseThrow(() -> new AccountNotFoundException(login));
         switch (request.action()) {
             case GET -> {
@@ -109,12 +109,12 @@ public class AccountService {
 
     @Transactional
     public TransferResponse transfer(TransferRequest request) {
-        Preconditions.checkNotNull(request);
-        Preconditions.checkNotNull(request.sum());
-        Preconditions.checkArgument(request.sum().compareTo(BigDecimal.ZERO) > 0,
+        Assert.notNull(request, "request равен null");
+        Assert.notNull(request.sum(), "request.sum равен null");
+        Assert.isTrue(request.sum().compareTo(BigDecimal.ZERO) > 0,
                 "Сумма перевода должна быть больше 0");
-        Preconditions.checkNotNull(request.fromAccountLogin());
-        Preconditions.checkNotNull(request.toAccountLogin());
+        Assert.notNull(request.fromAccountLogin(), "request.fromAccountLogin равен null");
+        Assert.notNull(request.toAccountLogin(), "request.toAccountLogin равен null");
         BigDecimal transferSum = request.sum();
         Account sourceAccount = accountRepository.findByLogin(request.fromAccountLogin()).orElseThrow(
                 () -> new AccountNotFoundException(request.fromAccountLogin()));
