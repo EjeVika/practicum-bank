@@ -50,6 +50,12 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-verifier</artifactId>
+            <version>${spring-cloud-contract.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -77,6 +83,15 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- Плагин Spring Cloud Contract -->
+            <plugin>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+                <extensions>true</extensions>
+                <configuration>
+                    <baseClassForTests>ru.practicum.microbank.notifications.contract.BaseNotificationsContractTest</baseClassForTests>
+                </configuration>
             </plugin>
         </plugins>
     </build>

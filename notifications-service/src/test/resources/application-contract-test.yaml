@@ -1,0 +1,17 @@
+spring:
+  # Отключаем Config Server для тестов
+  config:
+    import: "optional:configserver:" # пустой импорт = не идем на config server
+
+  # Отключаем Cloud-компоненты
+  cloud:
+    zookeeper:
+      enabled: false
+      discovery:
+        enabled: false
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/test
