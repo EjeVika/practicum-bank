@@ -11,7 +11,6 @@ import ru.practicum.microbank.accounts.AbstractIntegrationTest;
 import ru.practicum.microbank.accounts.dto.*;
 import ru.practicum.microbank.accounts.exception.AccountNotFoundException;
 import ru.practicum.microbank.accounts.exception.LowBalanceException;
-import ru.practicum.microbank.accounts.repository.AccountRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,9 +25,6 @@ class AccountServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private AccountService accountService;
-
-    @Autowired
-    private AccountRepository accountRepository;
 
     @BeforeEach
     void setUp() {
