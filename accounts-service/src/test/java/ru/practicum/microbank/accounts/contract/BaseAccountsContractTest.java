@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -89,7 +90,7 @@ public abstract class BaseAccountsContractTest {
                         BigDecimal.valueOf(200),
                         BigDecimal.valueOf(1005, 1),
                         CashAction.GET,
-                        "На счет успешно положено 100.5 рублей"
+                        "Со счета успешно снято 100.5 рублей"
                 ));
 
         when(accountService.updateBalance("fedorov",
@@ -121,7 +122,7 @@ public abstract class BaseAccountsContractTest {
                 "ivanov")))
                 .thenThrow(new LowBalanceException("ivanov"));
 
-        when(notificationsClient.sendNotification(mock(NotificationRequest.class)))
+        when(notificationsClient.sendNotification(any()))
                 .thenReturn(mock(NotificationResponse.class));
 
     }

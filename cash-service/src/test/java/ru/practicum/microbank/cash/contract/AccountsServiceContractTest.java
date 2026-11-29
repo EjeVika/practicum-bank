@@ -20,6 +20,7 @@ import ru.practicum.microbank.cash.exception.DownstreamAccountException;
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureStubRunner(
@@ -54,14 +55,11 @@ public class AccountsServiceContractTest {
 
     @Test
     void depositToAccountFailsStub() {
-        try {
-            accountsClient.updateBalance("petrov",
-                    new UpdateBalanceRequest(BigDecimal.valueOf(1005,1), CashAction.PUT));
-            assertThat(true).as("Ожидается исключение, а его не произошло").isFalse();
-        } catch (DownstreamAccountException e) {
-
-            assertThat(assertThat(e.getMessage()).contains("Ошибка от accounts-service: 404"));
-        }
+        assertThatThrownBy(() -> accountsClient.updateBalance(
+                "petrov",
+                new UpdateBalanceRequest(BigDecimal.valueOf(1005, 1), CashAction.PUT)))
+                .isInstanceOf(DownstreamAccountException.class)
+                .hasMessageContaining("Ошибка от accounts-service: 404");
     }
 
     @Test
@@ -71,24 +69,18 @@ public class AccountsServiceContractTest {
                 new UpdateBalanceRequest(BigDecimal.valueOf(1005,1), CashAction.GET));
 
         assertThat(response.login()).isEqualTo("sidorov");
-        assertThat(response.resultBalance()).isEqualByComparingTo("200.");
+        assertThat(response.resultBalance()).isEqualByComparingTo("200.0");
         assertThat(response.sum()).isEqualByComparingTo("100.5");
         assertThat(response.action()).isEqualTo(CashAction.GET);
-        assertThat(response.message()).isEqualTo("На счет успешно положено 100.5 рублей");
+        assertThat(response.message()).isEqualTo("Со счета успешно снято 100.5 рублей");
     }
 
     @Test
     void withdrawFromAccountFailsStub() {
-
-        try {
-            accountsClient.updateBalance("fedorov",
-                    new UpdateBalanceRequest(BigDecimal.valueOf(1005,1), CashAction.GET));
-            assertThat(true).as("Ожидается исключение, а его не произошло").isFalse();
-        } catch (DownstreamAccountException e) {
-
-            assertThat(assertThat(e.getMessage()).contains("Ошибка от accounts-service: 409"));
-        }
-
+        assertThatThrownBy(() -> accountsClient.updateBalance("fedorov",
+                new UpdateBalanceRequest(BigDecimal.valueOf(1005,1), CashAction.GET)))
+                .isInstanceOf(DownstreamAccountException.class)
+                .hasMessageContaining("Ошибка от accounts-service: 409");
     }
 
 

@@ -1,13 +1,10 @@
 package ru.practicum.microbank.transfer.contract;
 
 
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-
 import org.springframework.cloud.contract.stubrunner.spring.AutoConfigureStubRunner;
 import org.springframework.cloud.contract.stubrunner.spring.StubRunnerProperties;
 import org.springframework.context.annotation.Import;
@@ -20,9 +17,9 @@ import ru.practicum.microbank.transfer.dto.TransferResponse;
 import ru.practicum.microbank.transfer.exception.DownstreamAccountException;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureStubRunner(
@@ -46,7 +43,7 @@ public class AccountsServiceContractTest {
     void transferSuccessStub() {
 
         TransferResponse response = accountsClient.transfer(
-                new TransferRequest(BigDecimal.valueOf(1005,1),
+                new TransferRequest(BigDecimal.valueOf(1005, 1),
                         "sidorov",
                         "ivanov")
         );
@@ -59,28 +56,22 @@ public class AccountsServiceContractTest {
 
     @Test
     void transferToUnknownAccountStub() {
-        try {
-            accountsClient.transfer(
-                    new TransferRequest(BigDecimal.valueOf(1005,1),
-                            "petrov",
-                            "ivanov"));
-            assertThat(true).as("Ожидается исключение, а его не произошло").isFalse();
-        } catch (DownstreamAccountException e) {
-            assertThat(e.getMessage()).isEqualTo("Ошибка от accounts-service: 404");
-        }
+        assertThatThrownBy(() -> accountsClient.transfer(
+                new TransferRequest(BigDecimal.valueOf(1005, 1),
+                        "petrov",
+                        "ivanov")))
+                .isInstanceOf(DownstreamAccountException.class)
+                .hasMessageContaining("Ошибка от accounts-service: 404");
     }
 
     @Test
     void transferWithLowBalanceStub() {
-        try {
-            accountsClient.transfer(
-                    new TransferRequest(BigDecimal.valueOf(10000),
-                            "sidorov",
-                            "ivanov"));
-            assertThat(true).as("Ожидается исключение, а его не произошло").isFalse();
-        } catch (DownstreamAccountException e) {
-            assertThat(e.getMessage()).isEqualTo("Ошибка от accounts-service: 409");
-        }
+        assertThatThrownBy(() -> accountsClient.transfer(
+                new TransferRequest(BigDecimal.valueOf(10000),
+                        "sidorov",
+                        "ivanov")))
+                .isInstanceOf(DownstreamAccountException.class)
+                .hasMessageContaining("Ошибка от accounts-service: 409");
     }
 
 }
