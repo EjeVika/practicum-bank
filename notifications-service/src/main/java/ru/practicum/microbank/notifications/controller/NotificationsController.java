@@ -8,21 +8,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.practicum.microbank.notifications.dto.NotificationRequest;
 import ru.practicum.microbank.notifications.dto.NotificationResponse;
-import ru.practicum.microbank.notifications.service.NotificationsService;
+import ru.practicum.microbank.notifications.service.NotificationService;
 
 @RestController
 @RequestMapping("/")
 public class NotificationsController {
 
-    private final NotificationsService notificationsService;
+    private final NotificationService notificationService;
 
-    public NotificationsController(NotificationsService notificationsService) {
-        this.notificationsService = notificationsService;
+    public NotificationsController(NotificationService notificationService) {
+        this.notificationService = notificationService;
     }
 
     @PostMapping("/notify")
     @PreAuthorize("hasRole('SERVICE') && hasAuthority('notifications.access')")
     public NotificationResponse handleNotification(@Valid @RequestBody NotificationRequest request) {
-        return notificationsService.handleNotification(request);
+        return notificationService.handleNotification(request);
     }
 }

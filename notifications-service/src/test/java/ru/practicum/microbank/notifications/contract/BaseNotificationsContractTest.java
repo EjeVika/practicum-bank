@@ -11,11 +11,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import ru.practicum.microbank.notifications.dto.ActionType;
 import ru.practicum.microbank.notifications.dto.NotificationRequest;
 import ru.practicum.microbank.notifications.dto.NotificationResponse;
-import ru.practicum.microbank.notifications.service.NotificationsService;
+import ru.practicum.microbank.notifications.service.NotificationService;
 
 import static org.mockito.Mockito.when;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.autoconfigure.exclude=" +
+                "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration," +
+                "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration," +
+                "org.springframework.boot.data.jpa.autoconfigure.JpaRepositoriesAutoConfiguration"
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("contract-test")
 public abstract class BaseNotificationsContractTest {
@@ -24,7 +29,7 @@ public abstract class BaseNotificationsContractTest {
     protected MockMvc mockMvc;
 
     @MockitoBean
-    protected NotificationsService notificationsService;
+    protected NotificationService notificationService;
 
     @BeforeEach
     void setup() {
@@ -40,7 +45,7 @@ public abstract class BaseNotificationsContractTest {
                 "Изменены данные пользователя ivanov: имя - Ivan Ivanov, день рожденья - 1990-01-01",
                 "Уведомление обработано успешно"
         );
-        when(notificationsService.handleNotification(updateAccountRequest)).thenReturn(updateAccountResponse);
+        when(notificationService.handleNotification(updateAccountRequest)).thenReturn(updateAccountResponse);
 
         // unknown type test
         NotificationRequest unknownRequest = new NotificationRequest(
@@ -52,7 +57,7 @@ public abstract class BaseNotificationsContractTest {
                 "Пользователь удален из системы",
                 "Уведомление обработано успешно"
         );
-        when(notificationsService.handleNotification(unknownRequest)).thenReturn(unknownResponse);
+        when(notificationService.handleNotification(unknownRequest)).thenReturn(unknownResponse);
 
         // deposit test
         NotificationRequest depositRequest = new NotificationRequest(
@@ -64,7 +69,7 @@ public abstract class BaseNotificationsContractTest {
                 "Внесено 100 рублей на ЛС пользователя ivanov",
                 "Уведомление обработано успешно"
         );
-        when(notificationsService.handleNotification(depositRequest)).thenReturn(depositResponse);
+        when(notificationService.handleNotification(depositRequest)).thenReturn(depositResponse);
 
         // transfer test
         NotificationRequest transferRequest = new NotificationRequest(
@@ -76,6 +81,6 @@ public abstract class BaseNotificationsContractTest {
                 "Выполнен перевод 100 рублей со счета пользователя ivanov на счет пользователя sidorov",
                 "Уведомление обработано успешно"
         );
-        when(notificationsService.handleNotification(transferRequest)).thenReturn(transferResponse);
+        when(notificationService.handleNotification(transferRequest)).thenReturn(transferResponse);
     }
 }

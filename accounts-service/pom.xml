@@ -11,10 +11,6 @@
     <name>accounts-service</name>
     <description>Сервис лицевых счетов</description>
 
-    <properties>
-        <org.mapstruct.version>1.6.3</org.mapstruct.version>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
