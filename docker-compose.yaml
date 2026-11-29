@@ -208,7 +208,7 @@ services:
       context: ./notifications-service
       dockerfile: Dockerfile
     environment:
-      NOTIFICATIONS_SERVER_PORT: ${NOTIFICATIONS_SERVICE_PORT}
+      NOTIFICATIONS_SERVICE_PORT: ${NOTIFICATIONS_SERVICE_PORT}
       NOTIFICATIONS_DB_HOST: notifications-db
       NOTIFICATIONS_DB_PORT: 5432
       NOTIFICATIONS_DB_NAME: ${NOTIFICATIONS_DB_NAME}

@@ -96,7 +96,7 @@ public class MainController {
             model.addAttribute("sum", accountInfo.balance());
         } catch (AccountNotFoundException e) {
             log.info("Пользователь не найден, создаем нового");
-            String name = oidcUser.getFullName();
+            String name = oidcUser.getFullName() == null ? "Ваше имя" : oidcUser.getFullName();
             accountsClient.createAccount(new AccountInfoShort(login, name));
             model.addAttribute("name", name);
             model.addAttribute("sum", String.valueOf(0));
@@ -225,7 +225,7 @@ public class MainController {
             @AuthenticationPrincipal OidcUser oidcUser
     ) {
         log.error("Ошибка под пользователем {}", oidcUser != null ? oidcUser.getPreferredUsername() : null, exception);
-        model.addAttribute("errors", "Внутренняя ошибка. Обратитесь к администратору. " + exception.getMessage());
+        model.addAttribute("errors", "Внутренняя ошибка. Обратитесь к администратору.");
 
         if (oidcUser != null) {
             populateModel(model, oidcUser);
