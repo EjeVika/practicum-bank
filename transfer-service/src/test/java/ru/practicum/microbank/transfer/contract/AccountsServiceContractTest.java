@@ -34,13 +34,12 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 public class AccountsServiceContractTest {
 
     @Autowired
-    @Qualifier("testGatewayWebClient")
-    private WebClient gatewayClient;
+    private WebClient.Builder testWebClientBuilder;
     private AccountsClient accountsClient;
 
     @BeforeEach
     void setUp() {
-        accountsClient = new AccountsClient(gatewayClient);
+        accountsClient = new AccountsClient(testWebClientBuilder, "http://localhost:8882");
     }
 
     @Test

@@ -18,7 +18,6 @@ import ru.practicum.microbank.cash.dto.UpdateBalanceResponse;
 import ru.practicum.microbank.cash.exception.DownstreamAccountException;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
@@ -32,13 +31,12 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 public class AccountsServiceContractTest {
 
     @Autowired
-    @Qualifier("testGatewayWebClient")
-    private WebClient gatewayClient;
+    private WebClient.Builder testWebClientBuilder;
     private AccountsClient accountsClient;
 
     @BeforeEach
     void setUp() {
-        accountsClient = new AccountsClient(gatewayClient);
+        accountsClient = new AccountsClient(testWebClientBuilder, "http://localhost:8882");
     }
 
     @Test

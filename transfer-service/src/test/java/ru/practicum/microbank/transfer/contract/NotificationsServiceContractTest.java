@@ -27,13 +27,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class NotificationsServiceContractTest {
 
     @Autowired
-    @Qualifier("testGatewayWebClient")
-    private WebClient gatewayClient;
+    private WebClient.Builder testWebClientBuilder;
     private NotificationsClient notificationsClient;
 
     @BeforeEach
     void setUp() {
-        notificationsClient = new NotificationsClient(gatewayClient);
+        notificationsClient = new NotificationsClient(testWebClientBuilder, "http://localhost:8882");
     }
 
     @Test

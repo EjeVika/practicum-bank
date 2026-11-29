@@ -1,5 +1,7 @@
 package ru.practicum.microbank.cash.client;
 
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -11,14 +13,15 @@ import ru.practicum.microbank.cash.exception.DownstreamAccountException;
 @Component
 public class AccountsClient {
 
-    private final WebClient gatewayWebClient;
+    private final WebClient accountsWebClient;
 
-    public AccountsClient(WebClient gatewayWebClient) {
-        this.gatewayWebClient = gatewayWebClient;
+    public AccountsClient(WebClient.Builder webClientBuilder,
+                          @Value("${accounts.service.base-url}") String accountsBaseUrl) {
+        this.accountsWebClient = webClientBuilder.baseUrl(accountsBaseUrl).build();
     }
 
     public UpdateBalanceResponse updateBalance(String login, UpdateBalanceRequest request) {
-        return gatewayWebClient
+        return accountsWebClient
                 .post()
                 .uri("/accounts/cash/{login}", login)
                 .bodyValue(request)

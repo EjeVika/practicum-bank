@@ -18,7 +18,7 @@ public class WebClientConfig {
      * - обновлять его при истечении,
      * - хранить его в OAuth2AuthorizedClientService.
      * <p>
-     * Здесь мы указываем, что cash-service использует Client Credentials Flow,
+     * Здесь мы указываем, что accounts-service использует Client Credentials Flow,
      * поэтому включаем только clientCredentials().
      */
     @Bean
@@ -45,7 +45,7 @@ public class WebClientConfig {
     }
 
     /**
-     * WebClient для запросов account-service → bank-gateway.
+     * WebClient для запросов account-service → notifications-service
      * <p>
      * Важный момент:
      * - этот WebClient автоматически добавляет Authorization: Bearer <service-token>
@@ -53,9 +53,9 @@ public class WebClientConfig {
      * - вызывающий код не должен думать о токенах вручную.
      */
     @Bean
-    public WebClient accountsWebClient(
+    public WebClient notificationsWebClient(
             OAuth2AuthorizedClientManager authorizedClientManager,
-            @Value("${bank.gateway.base-url}") String gatewayBaseUrl
+            @Value("${notifications.service.base-url}") String notificationsBaseUrl
     ) {
         // Фильтр, который автоматически:
         //  - получает сервисный access token (client_credentials),
@@ -69,7 +69,7 @@ public class WebClientConfig {
         oauth2.setDefaultClientRegistrationId("accounts-service");
 
         return WebClient.builder()
-                .baseUrl(gatewayBaseUrl) // Базовый URL accounts-service
+                .baseUrl(notificationsBaseUrl) // Базовый URL notifications-service
                 .apply(oauth2.oauth2Configuration()) // Подключаем OAuth2 фильтр
                 .build();
     }

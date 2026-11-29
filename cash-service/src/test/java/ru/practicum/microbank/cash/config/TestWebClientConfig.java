@@ -20,21 +20,15 @@ public class TestWebClientConfig {
     }
 
     @Bean
-    public WebClient.Builder testGatewayWebClientBuilder() {
+    @Primary
+    public WebClient.Builder testWebClientBuilder() {
         return WebClient.builder()
                 .baseUrl("http://localhost:8882")
                 .filter(addAccessTokenHeader());
     }
 
-    @Bean
-    @Primary
-    public WebClient testGatewayWebClient() {
-        return testGatewayWebClientBuilder()
-                .build();
-    }
-
     /**
-     * Фильтр для передачи тестового JWT-токена в Gateway API
+     * Фильтр для передачи тестового JWT-токена
      */
     private ExchangeFilterFunction addAccessTokenHeader() {
         return (request, next) -> {

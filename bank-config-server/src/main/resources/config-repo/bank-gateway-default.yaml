@@ -37,18 +37,6 @@ spring:
               filters:
                 - name: JwtTokenRelay
                 - StripPrefix=2
-            # 4. Внутренние запросы от любых сервисов к accounts-service
-            - id: accounts-service-internal
-              uri: lb://accounts-service
-              predicates:
-                - Path=/accounts/**
-              filters:
-            # 5. Внутренние запросы от любых сервисов к notifications-service
-            - id: notifications-service-internal
-              uri: lb://notifications-service
-              predicates:
-                - Path=/notify/**
-              filters:
 
 logging:
   level:
