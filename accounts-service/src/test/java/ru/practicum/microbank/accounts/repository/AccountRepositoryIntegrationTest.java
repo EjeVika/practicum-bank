@@ -1,11 +1,8 @@
 package ru.practicum.microbank.accounts.repository;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.jdbc.JdbcTestUtils;
 import ru.practicum.microbank.accounts.AbstractIntegrationTest;
 import ru.practicum.microbank.accounts.model.Account;
 import ru.practicum.microbank.accounts.model.User;
@@ -19,15 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AccountRepositoryIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
-
-    @Autowired
     private AccountRepository accountRepository;
-
-    @BeforeEach
-    void setUp() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "accounts", "users");
-    }
 
     @Test
     @DisplayName("Должен сохранять и находить аккаунт по логину пользователя")

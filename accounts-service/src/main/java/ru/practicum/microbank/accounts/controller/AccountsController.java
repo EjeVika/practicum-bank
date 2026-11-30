@@ -6,11 +6,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import ru.practicum.microbank.accounts.client.NotificationsClient;
 import ru.practicum.microbank.accounts.dto.*;
 import ru.practicum.microbank.accounts.service.AccountService;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @RestController
@@ -20,11 +18,9 @@ import java.util.List;
 public class AccountsController {
 
     private final AccountService accountService;
-    private final NotificationsClient notificationsClient;
 
-    public AccountsController(AccountService accountService, NotificationsClient notificationsClient) {
+    public AccountsController(AccountService accountService) {
         this.accountService = accountService;
-        this.notificationsClient = notificationsClient;
     }
 
     @GetMapping("/accounts/{login}")
@@ -47,10 +43,6 @@ public class AccountsController {
     public AccountInfo createAccount(@Valid @RequestBody AccountInfoShort request) {
         log.trace("Создать счет и пользователя");
         AccountInfo accountInfo = accountService.createAccountAndUser(request);
-        notificationsClient.sendNotification(new NotificationRequest(
-                "ACCOUNT_CREATED",
-                String.format("Создан счет для пользователя %s(%s). Баланс 0 рублей", request.name(), request.login())
-        ));
         return accountInfo;
     }
 
@@ -59,11 +51,6 @@ public class AccountsController {
     public AccountInfo editAccount(@NotBlank @PathVariable("login") String login, @Valid @RequestBody UpdateAccountRequest request) {
         log.trace("Изменить пользователя");
         AccountInfo accountInfo = accountService.updateAccount(login, request);
-        notificationsClient.sendNotification(new NotificationRequest(
-                "ACCOUNT_INFO_UPDATED",
-                String.format("Изменены данные пользователя %s: имя - %s, день рожденья - %s",
-                        login, request.name(), request.birthday().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")))
-        ));
         return accountInfo;
     }
 

@@ -3,7 +3,6 @@ package ru.practicum.microbank.cash.contract;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.contract.stubrunner.spring.AutoConfigureStubRunner;
 import org.springframework.cloud.contract.stubrunner.spring.StubRunnerProperties;
@@ -13,8 +12,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 import ru.practicum.microbank.cash.client.NotificationsClient;
 import ru.practicum.microbank.cash.config.TestWebClientConfig;
 import ru.practicum.microbank.cash.dto.*;
-
-import java.math.BigDecimal;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 

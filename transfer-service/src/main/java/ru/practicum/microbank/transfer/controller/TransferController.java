@@ -12,30 +12,23 @@ import ru.practicum.microbank.transfer.client.NotificationsClient;
 import ru.practicum.microbank.transfer.dto.NotificationRequest;
 import ru.practicum.microbank.transfer.dto.TransferRequest;
 import ru.practicum.microbank.transfer.dto.TransferResponse;
+import ru.practicum.microbank.transfer.service.TransferService;
 
 @RestController
 @RequestMapping("/")
 @Slf4j
 public class TransferController {
 
-    private final AccountsClient accountsClient;
-    private final NotificationsClient notificationsClient;
+    private final TransferService transferService;
 
-    public TransferController(AccountsClient accountsClient, NotificationsClient notificationsClient) {
-        this.accountsClient = accountsClient;
-        this.notificationsClient = notificationsClient;
+    public TransferController(TransferService transferService) {
+        this.transferService = transferService;
     }
 
     @PostMapping("/transfer")
     @PreAuthorize("hasRole('USER') && hasAuthority('transfer.access')")
     public TransferResponse transfer(@Valid @RequestBody TransferRequest request) {
         log.trace("Вызвался метод перевода денег");
-        TransferResponse response = accountsClient.transfer(request);
-        notificationsClient.sendNotification(new NotificationRequest(
-                "TRANSFER",
-                String.format("Выполнен перевод %s рублей со счета пользователя %s на счет пользователя %s",
-                        request.sum().toPlainString(), request.fromAccountLogin(), request.toAccountLogin()))
-        );
-        return response;
+        return transferService.transfer(request);
     }
 }
