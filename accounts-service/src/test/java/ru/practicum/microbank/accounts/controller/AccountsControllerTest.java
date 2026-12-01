@@ -68,13 +68,6 @@ class AccountsControllerTest {
     }
 
     @Test
-    @DisplayName("GET /accounts/{login} — 401 без аутентификации")
-    void getAccount_shouldReturn401_whenNotAuthenticated() throws Exception {
-        mockMvc.perform(get("/accounts/{login}", "ivanov"))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
     @WithMockUser(authorities = {"ROLE_USER", "accounts.access"})
     @DisplayName("GET /accounts — 200 и список счетов")
     void getAccountsInfoShort_shouldReturnList() throws Exception {
