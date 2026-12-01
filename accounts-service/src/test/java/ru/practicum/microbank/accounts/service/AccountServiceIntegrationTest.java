@@ -6,10 +6,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.jdbc.JdbcTestUtils;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import ru.practicum.microbank.accounts.AbstractIntegrationTest;
 import ru.practicum.microbank.accounts.dto.*;
 import ru.practicum.microbank.accounts.exception.AccountNotFoundException;
+import ru.practicum.microbank.accounts.exception.LoginAlreadyExistsException;
 import ru.practicum.microbank.accounts.exception.LowBalanceException;
 
 import java.math.BigDecimal;
@@ -57,14 +61,14 @@ class AccountServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("Не должен создавать дубликат, если логин уже занят")
-    void createAccountAndUser_WhenLoginExists_ShouldReturnExisting() {
+    @DisplayName("Если логин уже занят выбрасываем исключение")
+    void createAccountAndUser_WhenLoginExists_ShouldThrowException() {
         accountService.createAccountAndUser(new AccountInfoShort("existing", "Уже Существующий"));
 
-        var result = accountService.createAccountAndUser(new AccountInfoShort("existing", "Другое Имя"));
-
-        assertThat(result.login()).isEqualTo("existing");
-        assertThat(result.name()).isEqualTo("Уже Существующий"); // имя не изменилось
+        assertThatThrownBy(() ->
+                accountService.createAccountAndUser(new AccountInfoShort("existing", "Другое Имя")))
+                .isInstanceOf(LoginAlreadyExistsException.class)
+                .hasMessageContaining("existing");
     }
 
     @Test

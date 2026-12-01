@@ -5,12 +5,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import ru.practicum.microbank.accounts.dto.*;
 import ru.practicum.microbank.accounts.event.AccountsEvent;
 import ru.practicum.microbank.accounts.exception.AccountNotFoundException;
+import ru.practicum.microbank.accounts.exception.LoginAlreadyExistsException;
 import ru.practicum.microbank.accounts.exception.LowBalanceException;
 import ru.practicum.microbank.accounts.mapper.AccountMapper;
 import ru.practicum.microbank.accounts.mapper.NameUtils;
@@ -48,30 +50,25 @@ public class AccountService {
 
     @Transactional
     public AccountInfo createAccountAndUser(@Valid @NotNull AccountInfoShort accountInfoShort) {
-        AccountInfo existedAccount = null;
-        try {
-            existedAccount = findByLogin(accountInfoShort.login());
-        } catch (AccountNotFoundException e) {
-            log.info("Логин {} свободен, создаем нового пользователя... ", accountInfoShort.login());
-        }
-        if (existedAccount != null) {
-            log.warn("Логин {} уже занят, новый пользователь создан не будет ", accountInfoShort.login());
-            return existedAccount;
-        }
         Account account = accountMapper.toEntity(accountInfoShort);
         // Создаем пользователя с нулевым балансом
         account.setBalance(BigDecimal.ZERO);
-        Account saved = accountRepository.saveAndFlush(account);
-        log.info("Создан пользователь и ЛС account_id={}, user_id={}, login={}",
-                saved.getId(), saved.getUser().getId(), accountInfoShort.login());
-        AccountInfo accountInfo = accountMapper.toDto(saved);
-        log.trace("Публикуется событие на отправку уведомления ACCOUNT_CREATED");
-        eventPublisher.publishEvent(new AccountsEvent(
-                "ACCOUNT_CREATED",
-                String.format("Создан счет для пользователя %s(%s). Баланс 0 рублей",
-                        accountInfo.name(), accountInfo.login())
-        ));
-        return accountInfo;
+        try {
+            Account saved = accountRepository.saveAndFlush(account);
+            log.info("Создан пользователь и ЛС account_id={}, user_id={}, login={}",
+                    saved.getId(), saved.getUser().getId(), accountInfoShort.login());
+            AccountInfo accountInfo = accountMapper.toDto(saved);
+            log.trace("Публикуется событие на отправку уведомления ACCOUNT_CREATED");
+            eventPublisher.publishEvent(new AccountsEvent(
+                    "ACCOUNT_CREATED",
+                    String.format("Создан счет для пользователя %s(%s). Баланс 0 рублей",
+                            accountInfo.name(), accountInfo.login())
+            ));
+            return accountInfo;
+        } catch (DataIntegrityViolationException e) {
+            log.warn("Логин {} уже занят", accountInfoShort.login());
+            throw new LoginAlreadyExistsException(accountInfoShort.login());
+        }
     }
 
     @Transactional

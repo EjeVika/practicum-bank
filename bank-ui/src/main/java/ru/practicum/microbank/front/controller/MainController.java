@@ -97,10 +97,16 @@ public class MainController {
         } catch (AccountNotFoundException e) {
             log.info("Пользователь не найден, создаем нового");
             String name = oidcUser.getFullName() == null ? "Ваше имя" : oidcUser.getFullName();
-            accountsClient.createAccount(new AccountInfoShort(login, name));
-            model.addAttribute("name", name);
-            model.addAttribute("sum", String.valueOf(0));
-            model.addAttribute("info", "Создан новый счет. Заполните персональные данные");
+            try {
+                accountsClient.createAccount(new AccountInfoShort(login, name));
+                model.addAttribute("name", name);
+                model.addAttribute("sum", String.valueOf(0));
+                model.addAttribute("info", "Создан новый счет. Заполните персональные данные");
+            } catch (Exception creationException) {
+                String errorMessage = "Не удалось создать аккаунт при первом входе";
+                log.warn(errorMessage, e);
+                model.addAttribute("errors", errorMessage);
+            }
         } catch (Exception e) {
             String errorMessage = "Не удалось загрузить данные аккаунта при восстановлении модели";
             log.warn(errorMessage, e);

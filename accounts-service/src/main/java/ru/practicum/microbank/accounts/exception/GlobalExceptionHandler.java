@@ -24,6 +24,11 @@ public class GlobalExceptionHandler {
         return getProblemDetail(e, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(LoginAlreadyExistsException.class)
+    public ProblemDetail handleLoginAlreadyExists(LoginAlreadyExistsException e) {
+        return getProblemDetail(e, HttpStatus.CONFLICT);
+    }
+
     private ProblemDetail getProblemDetail(Exception e, HttpStatus httpStatus) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 httpStatus,
