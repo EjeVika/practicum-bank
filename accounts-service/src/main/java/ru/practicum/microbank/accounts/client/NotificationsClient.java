@@ -9,14 +9,14 @@ import ru.practicum.microbank.accounts.dto.NotificationResponse;
 @Component
 public class NotificationsClient {
 
-    private final WebClient gatewayWebClient;
+    private final WebClient notificationsWebClient;
 
-    public NotificationsClient(WebClient gatewayWebClient) {
-        this.gatewayWebClient = gatewayWebClient;
+    public NotificationsClient(WebClient notificationsWebClient) {
+        this.notificationsWebClient = notificationsWebClient;
     }
 
     public NotificationResponse sendNotification(NotificationRequest request) {
-        return gatewayWebClient
+        return notificationsWebClient
                 .post()
                 .uri("/notify")
                 .bodyValue(request)

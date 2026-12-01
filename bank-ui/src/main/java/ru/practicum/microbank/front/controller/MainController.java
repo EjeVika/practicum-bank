@@ -1,10 +1,12 @@
 package ru.practicum.microbank.front.controller;
 
+import jakarta.validation.constraints.Positive;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,6 +45,7 @@ import java.util.List;
  */
 @Controller
 @Slf4j
+@Validated
 public class MainController {
 
     private final AccountsClient accountsClient;
@@ -93,11 +96,17 @@ public class MainController {
             model.addAttribute("sum", accountInfo.balance());
         } catch (AccountNotFoundException e) {
             log.info("Пользователь не найден, создаем нового");
-            String name = oidcUser.getFullName();
-            accountsClient.createAccount(new AccountInfoShort(login, name));
-            model.addAttribute("name", name);
-            model.addAttribute("sum", String.valueOf(0));
-            model.addAttribute("info", "Создан новый счет. Заполните персональные данные");
+            String name = oidcUser.getFullName() == null ? "Ваше имя" : oidcUser.getFullName();
+            try {
+                accountsClient.createAccount(new AccountInfoShort(login, name));
+                model.addAttribute("name", name);
+                model.addAttribute("sum", String.valueOf(0));
+                model.addAttribute("info", "Создан новый счет. Заполните персональные данные");
+            } catch (Exception creationException) {
+                String errorMessage = "Не удалось создать аккаунт при первом входе";
+                log.warn(errorMessage, e);
+                model.addAttribute("errors", errorMessage);
+            }
         } catch (Exception e) {
             String errorMessage = "Не удалось загрузить данные аккаунта при восстановлении модели";
             log.warn(errorMessage, e);
@@ -161,7 +170,7 @@ public class MainController {
     @PostMapping("/api/v1/cash")
     public String editCash(
             Model model,
-            @RequestParam("value") double sum,
+            @RequestParam("value") @Positive BigDecimal sum,
             @RequestParam("action") CashAction action,
             @AuthenticationPrincipal OidcUser oidcUser
     ) {
@@ -169,7 +178,7 @@ public class MainController {
             model.addAttribute("errors", "Ошибка авторизации пользователя при пополнении/снятии");
             return "main";
         }
-        UpdateBalanceRequest request = new UpdateBalanceRequest(BigDecimal.valueOf(sum), action);
+        UpdateBalanceRequest request = new UpdateBalanceRequest(sum, action);
         try {
             UpdateBalanceResponse response = cashClient.updateBalance(oidcUser.getPreferredUsername(), request);
             model.addAttribute("info", response.message());
@@ -194,7 +203,7 @@ public class MainController {
     @PostMapping("/api/v1/transfer")
     public String transfer(
             Model model,
-            @RequestParam("value") double sum,
+            @RequestParam("value") @Positive BigDecimal sum,
             @RequestParam("login") String toAccountLogin,
             @AuthenticationPrincipal OidcUser oidcUser
     ) {
@@ -202,7 +211,7 @@ public class MainController {
             model.addAttribute("errors", "Ошибка авторизации пользователя при пополнении/снятии");
             return "main";
         }
-        TransferRequest request = new TransferRequest(BigDecimal.valueOf(sum), toAccountLogin, oidcUser.getPreferredUsername());
+        TransferRequest request = new TransferRequest(sum, toAccountLogin, oidcUser.getPreferredUsername());
         try {
             TransferResponse response = transferClient.transfer(request);
             model.addAttribute("info", response.message());
@@ -222,7 +231,7 @@ public class MainController {
             @AuthenticationPrincipal OidcUser oidcUser
     ) {
         log.error("Ошибка под пользователем {}", oidcUser != null ? oidcUser.getPreferredUsername() : null, exception);
-        model.addAttribute("errors", "Внутренняя ошибка. Обратитесь к администратору. " + exception.getMessage());
+        model.addAttribute("errors", "Внутренняя ошибка. Обратитесь к администратору.");
 
         if (oidcUser != null) {
             populateModel(model, oidcUser);

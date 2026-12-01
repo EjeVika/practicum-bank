@@ -1,21 +1,23 @@
 package ru.practicum.microbank.accounts.service;
 
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.jdbc.JdbcTestUtils;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import ru.practicum.microbank.accounts.AbstractIntegrationTest;
-import ru.practicum.microbank.accounts.dto.AccountInfoShort;
-import ru.practicum.microbank.accounts.dto.CashAction;
-import ru.practicum.microbank.accounts.dto.UpdateBalanceRequest;
-import ru.practicum.microbank.accounts.dto.UpdateBalanceResponse;
+import ru.practicum.microbank.accounts.dto.*;
 import ru.practicum.microbank.accounts.exception.AccountNotFoundException;
+import ru.practicum.microbank.accounts.exception.LoginAlreadyExistsException;
 import ru.practicum.microbank.accounts.exception.LowBalanceException;
-import ru.practicum.microbank.accounts.repository.AccountRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,9 +29,6 @@ class AccountServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private AccountService accountService;
-
-    @Autowired
-    private AccountRepository accountRepository;
 
     @BeforeEach
     void setUp() {
@@ -62,14 +61,14 @@ class AccountServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("Не должен создавать дубликат, если логин уже занят")
-    void createAccountAndUser_WhenLoginExists_ShouldReturnExisting() {
+    @DisplayName("Если логин уже занят выбрасываем исключение")
+    void createAccountAndUser_WhenLoginExists_ShouldThrowException() {
         accountService.createAccountAndUser(new AccountInfoShort("existing", "Уже Существующий"));
 
-        var result = accountService.createAccountAndUser(new AccountInfoShort("existing", "Другое Имя"));
-
-        assertThat(result.login()).isEqualTo("existing");
-        assertThat(result.name()).isEqualTo("Уже Существующий"); // имя не изменилось
+        assertThatThrownBy(() ->
+                accountService.createAccountAndUser(new AccountInfoShort("existing", "Другое Имя")))
+                .isInstanceOf(LoginAlreadyExistsException.class)
+                .hasMessageContaining("existing");
     }
 
     @Test
@@ -106,5 +105,20 @@ class AccountServiceIntegrationTest extends AbstractIntegrationTest {
         ).isInstanceOf(AccountNotFoundException.class);
     }
 
+    @Test
+    @DisplayName("Должен выбрасывать ConstraintViolationException если логин пуст")
+    void findByLogin_WhenLoginIsBlank_ShouldThrowException() {
+        assertThatThrownBy(() ->
+                accountService.findByLogin("  ")
+        ).isInstanceOf(ConstraintViolationException.class).hasMessageContaining("Логин не может быть пустым");
+    }
 
+    @Test
+    @DisplayName("Должен выбрасывать ConstraintViolationException если возраст меньше 18")
+    void updateAccount_WhenAgeIsLessThan18_ShouldThrowException() {
+        assertThatThrownBy(() ->
+                accountService.updateAccount("test-user",
+                        new UpdateAccountRequest("Ivan Ivanov", LocalDate.now().minusYears(2)))
+        ).isInstanceOf(ConstraintViolationException.class).hasMessageContaining("Возраст должен быть не менее 18 лет");
+    }
 }

@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureStubRunner(
@@ -54,12 +55,9 @@ public class AccountsServiceContractTest {
 
     @Test
     void failToGetAccountFromStub() {
-        try {
-            accountsClient.getAccountInfo("petrov");
-            assertThat(true).as("Ожидается исключение, а его не произошло").isFalse();
-        } catch (AccountNotFoundException e) {
-            assertThat(e.getMessage()).isEqualTo("Не найден счет для пользователя: petrov");
-        }
+        assertThatThrownBy(() -> accountsClient.getAccountInfo("petrov"))
+                .isInstanceOf(AccountNotFoundException.class)
+                .hasMessageContaining("Не найден счет для пользователя: petrov");
     }
 
     @Test
@@ -93,16 +91,10 @@ public class AccountsServiceContractTest {
 
     @Test
     void failToAccountFromStub() {
-        try {
-            accountsClient.editAccount("petrov",
-                    new UpdateAccountRequest( "Иван Иванов", LocalDate.of(1990,1,15)));
-            assertThat(true).as("Ожидается исключение, а его не произошло").isFalse();
-        } catch (AccountNotFoundException e) {
-            assertThat(e.getMessage()).isEqualTo("Не найден счет для пользователя: petrov");
-        } catch (Exception e) {
-            assertThat(e.getMessage()).contains("404 Not Found");
-        }
-
+        assertThatThrownBy(() -> accountsClient.editAccount("petrov",
+                new UpdateAccountRequest( "Иван Иванов", LocalDate.of(1990,1,15))))
+                .isInstanceOf(Exception.class)
+                .hasMessageContaining("404 Not Found");
     }
 
 

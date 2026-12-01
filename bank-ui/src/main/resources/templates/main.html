@@ -30,7 +30,7 @@
                         Обо мне
                     </div>
                     <div class="card-body gap-3">
-                        <form method="post" action="/api/v1/accounts">
+                        <form method="post" th:action="@{/api/v1/accounts}">
                             <div class="form-group">
                                 <h6>
                                     <label for="name">Имя Фамилия</label>
@@ -64,13 +64,13 @@
                         Операции с наличными
                     </div>
                     <div class="card-body gap-3">
-                        <form method="post" action="/api/v1/cash">
+                        <form method="post" th:action="@{/api/v1/cash}">
                             <div class="form-group">
                                 <h6>
                                     <label for="cash_value">Сумма, руб.</label>
                                 </h6>
                                 <p>
-                                    <input type="number" class="form-control" id="cash_value" name="value" placeholder="100" required>
+                                    <input type="number" class="form-control" id="cash_value" name="value" placeholder="100" min="0" step="0.01" required>
                                 </p>
                             </div>
                             <button type="submit" class="btn btn-secondary" name="action" value="PUT">Положить</button>
@@ -87,7 +87,7 @@
                         Переводы
                     </div>
                     <div class="card-body gap-3">
-                        <form method="post" action="/api/v1/transfer">
+                        <form method="post" th:action="@{/api/v1/transfer}">
                             <div class="form-group">
                                 <h6>
                                     <label for="to_account">Кому</label>
@@ -103,7 +103,7 @@
                                     <label for="transfer_value">Сумма, руб.</label>
                                 </h6>
                                 <p>
-                                    <input type="text" class="form-control" name="value" id="transfer_value" placeholder="100" required>
+                                    <input type="number" class="form-control" name="value" id="transfer_value" placeholder="100" min="0" step="0.01" required>
                                 </p>
                             </div>
                             <button type="submit" class="btn btn-secondary">Перевести</button>

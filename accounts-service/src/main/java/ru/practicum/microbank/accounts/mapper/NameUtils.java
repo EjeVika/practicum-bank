@@ -1,11 +1,11 @@
 package ru.practicum.microbank.accounts.mapper;
 
-import com.google.common.base.Strings;
+import org.springframework.util.StringUtils;
 import ru.practicum.microbank.accounts.model.User;
 
 public class NameUtils {
     public static String extractFirstName(String name) {
-        if (name == null || name.isBlank()) {
+        if (!StringUtils.hasText(name)) {
             return null;
         }
         String[] parts = name.trim().split("\\s+", 2);
@@ -13,7 +13,7 @@ public class NameUtils {
     }
 
     public static String extractLastName(String name) {
-        if (name == null || name.isBlank()) {
+        if (!StringUtils.hasText(name)) {
             return null;
         }
         String[] parts = name.trim().split("\\s+", 2);
@@ -28,13 +28,13 @@ public class NameUtils {
     }
 
     public static String combineName(String firstName, String lastName) {
-        if (Strings.isNullOrEmpty(firstName) && Strings.isNullOrEmpty(lastName)) {
+        if (!StringUtils.hasText(firstName) && !StringUtils.hasText(lastName)) {
             return null;
         }
-        if (Strings.isNullOrEmpty(firstName)) {
+        if (!StringUtils.hasText(firstName)) {
             return lastName;
         }
-        if (Strings.isNullOrEmpty(lastName)) {
+        if (!StringUtils.hasText(lastName)) {
             return firstName;
         }
         return firstName + " " + lastName;

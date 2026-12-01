@@ -45,7 +45,7 @@ public class WebClientConfig {
     }
 
     /**
-     * WebClient для запросов cash-service → bank-gateway.
+     * WebClient.Builder для запросов исходящих от cash-service
      * <p>
      * Важный момент:
      * - этот WebClient автоматически добавляет Authorization: Bearer <service-token>
@@ -53,9 +53,8 @@ public class WebClientConfig {
      * - вызывающий код не должен думать о токенах вручную.
      */
     @Bean
-    public WebClient accountsWebClient(
-            OAuth2AuthorizedClientManager authorizedClientManager,
-            @Value("${bank.gateway.base-url}") String gatewayBaseUrl
+    public WebClient.Builder getWebClientBuilder(
+            OAuth2AuthorizedClientManager authorizedClientManager
     ) {
         // Фильтр, который автоматически:
         //  - получает сервисный access token (client_credentials),
@@ -69,8 +68,6 @@ public class WebClientConfig {
         oauth2.setDefaultClientRegistrationId("cash-service");
 
         return WebClient.builder()
-                .baseUrl(gatewayBaseUrl) // Базовый URL accounts-service
-                .apply(oauth2.oauth2Configuration()) // Подключаем OAuth2 фильтр
-                .build();
+                .apply(oauth2.oauth2Configuration()); // Подключаем OAuth2 фильтр
     }
 }

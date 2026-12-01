@@ -109,7 +109,7 @@ import org.springframework.cloud.contract.spec.Contract
                         "resultBalance":200,
                         "sum":100.5,
                         "action":"GET",
-                        "message":"На счет успешно положено 100.5 рублей"
+                        "message":"Со счета успешно снято 100.5 рублей"
                     }
                     '''
             }

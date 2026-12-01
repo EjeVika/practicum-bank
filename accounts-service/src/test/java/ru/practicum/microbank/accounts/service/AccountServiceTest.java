@@ -6,10 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.practicum.microbank.accounts.dto.AccountInfoShort;
-import ru.practicum.microbank.accounts.dto.CashAction;
-import ru.practicum.microbank.accounts.dto.UpdateBalanceRequest;
-import ru.practicum.microbank.accounts.dto.UpdateBalanceResponse;
+import ru.practicum.microbank.accounts.dto.*;
 import ru.practicum.microbank.accounts.exception.AccountNotFoundException;
 import ru.practicum.microbank.accounts.exception.LowBalanceException;
 import ru.practicum.microbank.accounts.mapper.AccountMapper;
@@ -98,5 +95,57 @@ class AccountServiceTest {
 
         assertThatThrownBy(() -> accountService.findByLogin("unknown-user"))
                 .isInstanceOf(AccountNotFoundException.class);
+    }
+
+    @Test
+    void transferSuccessTest() {
+        TransferRequest request = new TransferRequest(new BigDecimal("50.00"), "target", "source");
+        Account sourceAccount = createAccountWithLogin("source");
+        Account targetAccount = createAccountWithLogin("target");
+
+        when(accountRepository.findByLogin("source")).thenReturn(Optional.of(sourceAccount));
+        when(accountRepository.findByLogin("target")).thenReturn(Optional.of(targetAccount));
+
+        TransferResponse response = accountService.transfer(request);
+
+        assertThat(response.fromAccountBalance()).isEqualByComparingTo("50.00");
+        assertThat(response.toAccountBalance()).isEqualByComparingTo("150.00");
+        assertThat(response.message()).contains("Переведено");
+    }
+
+    @Test
+    void transferFailFindByLoginTest() {
+        TransferRequest request = new TransferRequest(new BigDecimal("50.00"), "unknown-user2", "unknown-user");
+        when(accountRepository.findByLogin("unknown-user")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> accountService.transfer(request))
+                .isInstanceOf(AccountNotFoundException.class);
+    }
+
+    @Test
+    void transferFailLowBalanceTest() {
+        TransferRequest request = new TransferRequest(new BigDecimal("500.00"), "target", "source");
+        Account sourceAccount = createAccountWithLogin("source");
+        Account targetAccount = createAccountWithLogin("target");
+
+        when(accountRepository.findByLogin("source")).thenReturn(Optional.of(sourceAccount));
+        when(accountRepository.findByLogin("target")).thenReturn(Optional.of(targetAccount));
+
+        assertThatThrownBy(() -> accountService.transfer(request))
+                .isInstanceOf(LowBalanceException.class);
+    }
+
+    private Account createAccountWithLogin(String login) {
+        User user = new User();
+        user.setId(1L);
+        user.setLogin(login);
+        user.setFirstName("Test");
+        user.setLastName("Test");
+
+        Account account = new Account();
+        account.setId(1L);
+        account.setUser(user);
+        account.setBalance(new BigDecimal("100.00"));
+        return account;
     }
 }

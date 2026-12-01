@@ -11,9 +11,28 @@ services:
     ports:
       - "15432:5432"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - accounts-db-data:/var/lib/postgresql/data
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${ACCOUNTS_DB_USER} -d ${ACCOUNTS_DB_NAME}" ]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      timeout: 10s
+
+  # PostgreSQL для notifications-service
+  notifications-db:
+    image: postgres:17.5
+    environment:
+      POSTGRES_DB: ${NOTIFICATIONS_DB_NAME}
+      POSTGRES_USER: ${NOTIFICATIONS_DB_USER}
+      POSTGRES_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
+    restart: unless-stopped
+    ports:
+      - "25432:5432"
+    volumes:
+      - notifications-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${NOTIFICATIONS_DB_USER} -d ${NOTIFICATIONS_DB_NAME}" ]
       interval: 10s
       retries: 5
       start_period: 10s
@@ -96,8 +115,8 @@ services:
       ACCOUNTS_SERVICE_CLIENT_SECRET: ${ACCOUNTS_SERVICE_CLIENT_SECRET}
       ZOOKEEPER_HOST: zookeeper
       ZOOKEEPER_PORT: 2181
-      BANK_GATEWAY_HOST: bank-gateway
-      BANK_GATEWAY_PORT: ${BANK_GATEWAY_PORT}
+      NOTIFICATIONS_SERVICE_HOST: notifications-service
+      NOTIFICATIONS_SERVICE_PORT: ${NOTIFICATIONS_SERVICE_PORT}
       CONFIG_SERVER_HOST: bank-config-server
       CONFIG_SERVER_PORT: ${CONFIG_SERVER_PORT}
     restart: on-failure
@@ -128,8 +147,10 @@ services:
       CASH_SERVICE_CLIENT_SECRET: ${CASH_SERVICE_CLIENT_SECRET}
       ZOOKEEPER_HOST: zookeeper
       ZOOKEEPER_PORT: 2181
-      BANK_GATEWAY_HOST: bank-gateway
-      BANK_GATEWAY_PORT: ${BANK_GATEWAY_PORT}
+      ACCOUNTS_SERVICE_HOST: accounts-service
+      ACCOUNTS_SERVICE_PORT: ${ACCOUNTS_SERVICE_PORT}
+      NOTIFICATIONS_SERVICE_HOST: notifications-service
+      NOTIFICATIONS_SERVICE_PORT: ${NOTIFICATIONS_SERVICE_PORT}
       CONFIG_SERVER_HOST: bank-config-server
       CONFIG_SERVER_PORT: ${CONFIG_SERVER_PORT}
     restart: on-failure
@@ -160,8 +181,10 @@ services:
       TRANSFER_SERVICE_CLIENT_SECRET: ${TRANSFER_SERVICE_CLIENT_SECRET}
       ZOOKEEPER_HOST: zookeeper
       ZOOKEEPER_PORT: 2181
-      BANK_GATEWAY_HOST: bank-gateway
-      BANK_GATEWAY_PORT: ${BANK_GATEWAY_PORT}
+      ACCOUNTS_SERVICE_HOST: accounts-service
+      ACCOUNTS_SERVICE_PORT: ${ACCOUNTS_SERVICE_PORT}
+      NOTIFICATIONS_SERVICE_HOST: notifications-service
+      NOTIFICATIONS_SERVICE_PORT: ${NOTIFICATIONS_SERVICE_PORT}
       CONFIG_SERVER_HOST: bank-config-server
       CONFIG_SERVER_PORT: ${CONFIG_SERVER_PORT}
     restart: on-failure
@@ -185,7 +208,12 @@ services:
       context: ./notifications-service
       dockerfile: Dockerfile
     environment:
-      NOTIFICATIONS_SERVER_PORT: ${NOTIFICATIONS_SERVICE_PORT}
+      NOTIFICATIONS_SERVICE_PORT: ${NOTIFICATIONS_SERVICE_PORT}
+      NOTIFICATIONS_DB_HOST: notifications-db
+      NOTIFICATIONS_DB_PORT: 5432
+      NOTIFICATIONS_DB_NAME: ${NOTIFICATIONS_DB_NAME}
+      NOTIFICATIONS_DB_USER: ${NOTIFICATIONS_DB_USER}
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
       KEYCLOAK_HOST: keycloak
       KEYCLOAK_PORT: 8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM}
@@ -197,6 +225,8 @@ services:
     ports:
       - "${NOTIFICATIONS_SERVICE_PORT}:${NOTIFICATIONS_SERVICE_PORT}"
     depends_on:
+      notifications-db:
+        condition: service_healthy
       keycloak:
         condition: service_started
       zookeeper:
@@ -276,5 +306,6 @@ services:
         condition: service_started
 
 volumes:
-  db-data:
+  accounts-db-data:
+  notifications-db-data:
   keycloak-data:
